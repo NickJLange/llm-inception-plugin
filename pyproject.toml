@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-inception"
+version = "0.1.0"
+description = "LLM plugin for Inception Labs Mercury diffusion models"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "llm>=0.17",
+    "httpx",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "respx",
+    "pytest-asyncio",
+]
+
+[tool.setuptools]
+py-modules = ["llm_inception"]
+
+[project.entry-points.llm]
+inception = "llm_inception"
+
+[project.urls]
+Homepage = "https://github.com/NickJLange/llm-inception-plugin"
+Changelog = "https://github.com/NickJLange/llm-inception-plugin/blob/main/CHANGELOG.md"
