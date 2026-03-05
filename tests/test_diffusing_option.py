@@ -63,7 +63,7 @@ def _build_kwargs_with_diffusing(diffusing_value):
     class _Prompt:
         options = opts
         schema = None
-        tools = []
+        tools: list = []
 
     return model.build_kwargs(_Prompt(), stream=False)
 
@@ -89,14 +89,22 @@ def test_build_kwargs_diffusing_true_injected():
     assert kwargs.get("extra_body", {}).get("diffusing") is True
 
 
-def test_build_kwargs_diffusing_does_not_clobber_extra_body():
-    """diffusing must be merged into extra_body, not replace it."""
+def test_build_kwargs_diffusing_does_not_clobber_extra_body(monkeypatch):
+    """diffusing must be merged into extra_body, not replace pre-existing keys."""
+    from llm.default_plugins.openai_models import Chat
+
+    original = Chat.build_kwargs
+
+    def _with_pre_existing(self, prompt, stream):
+        kw = original(self, prompt, stream)
+        kw.setdefault("extra_body", {})["pre_existing"] = "yes"
+        return kw
+
+    monkeypatch.setattr(Chat, "build_kwargs", _with_pre_existing)
+
     kwargs = _build_kwargs_with_diffusing(True)
-    # Simulate a pre-existing extra_body entry and verify the merge logic
-    kwargs["extra_body"]["pre_existing"] = "yes"
-    merged = {**kwargs.get("extra_body", {}), "diffusing": True}
-    assert merged["diffusing"] is True
-    assert merged["pre_existing"] == "yes"
+    assert kwargs["extra_body"]["diffusing"] is True
+    assert kwargs["extra_body"]["pre_existing"] == "yes"
 
 
 # ---------------------------------------------------------------------------

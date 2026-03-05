@@ -68,12 +68,14 @@ def test_register_models_api_base():
         assert model.api_base == INCEPTION_API_BASE
 
 
-def test_plugin_loads_without_key():
+def test_plugin_loads_without_key(monkeypatch):
     """Plugin must not raise on load even when no key is set."""
     import importlib
 
     import llm_inception
 
+    monkeypatch.setattr("llm.load_keys", lambda: {})
+    monkeypatch.delenv("INCEPTION_API_KEY", raising=False)
     importlib.reload(llm_inception)  # should not raise
     models = _collect_models()
     assert len(models) == len(MODELS) * 2  # sync + async
